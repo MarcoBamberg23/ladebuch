@@ -1,0 +1,202 @@
+:root {
+  --hintergrund: #f4f6f8;
+  --karte: #ffffff;
+  --text: #1f2933;
+  --text-hell: #616e7c;
+  --akzent: #0b7a75;
+  --akzent-hell: #e0f2f1;
+  --linie: #d9e2ec;
+  --fehler: #b3261e;
+  --warnung: #8a5a00;
+  --warnung-hintergrund: #fff4d6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--hintergrund);
+  color: var(--text);
+  line-height: 1.45;
+}
+
+header {
+  background: var(--akzent);
+  color: #fff;
+  padding: 1.2rem 2rem 1rem;
+}
+header h1 { margin: 0; font-size: 1.6rem; }
+header .sub { margin: 0.2rem 0 0; opacity: 0.85; font-size: 0.9rem; }
+
+#tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.8rem 2rem 0;
+}
+#tabs button {
+  border: 1px solid var(--linie);
+  background: var(--karte);
+  color: var(--text);
+  padding: 0.55rem 1rem;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+#tabs button.aktiv {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: #fff;
+}
+
+main { padding: 1.2rem 2rem 2rem; max-width: 1400px; margin: 0 auto; }
+
+.versteckt { display: none !important; }
+
+.karte {
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.2rem;
+}
+.karte.schmal { max-width: 900px; }
+.karte h2 { margin: 0 0 0.8rem; font-size: 1.15rem; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.kpi-karte {
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+}
+.kpi-karte .kpi-titel { font-size: 0.85rem; color: var(--text-hell); text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi-karte .kpi-wert { font-size: 1.5rem; font-weight: 600; margin: 0.3rem 0; }
+.kpi-karte .kpi-detail { font-size: 0.85rem; color: var(--text-hell); }
+.kpi-karte.hauptmetrik { border: 2px solid var(--akzent); background: var(--akzent-hell); }
+.kpi-karte.hauptmetrik .kpi-wert { color: var(--akzent); font-size: 1.8rem; }
+
+.diagramm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.2rem;
+}
+.diagramm-grid .karte { min-width: 0; }
+.diagramm-grid canvas { max-height: 320px; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.8rem 1rem;
+  align-items: end;
+}
+.form-grid label { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--text-hell); gap: 0.25rem; }
+.form-grid .breit { grid-column: 1 / -1; }
+input, select, textarea {
+  font: inherit;
+  color: var(--text);
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: #fff;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--akzent); outline-offset: -1px; }
+
+.knopf {
+  display: inline-block;
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+}
+.knopf.primaer { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.knopf.gefahr { color: var(--fehler); border-color: var(--fehler); }
+.knopf.klein { padding: 0.2rem 0.55rem; font-size: 0.85rem; }
+.aktionen { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.6rem; align-items: center; }
+.filter-aktionen { display: flex; gap: 0.6rem; }
+
+.tabellen-container { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--linie); text-align: left; white-space: nowrap; }
+th { background: #eef2f5; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-hell); }
+td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+tr.summe td { font-weight: 600; background: #f0f7f6; }
+tr.gesamtsumme td { font-weight: 700; background: var(--akzent-hell); border-top: 2px solid var(--akzent); }
+tr.warnung td { background: var(--warnung-hintergrund); }
+tr:hover td { background: #f5f9fa; }
+tr.summe:hover td, tr.gesamtsumme:hover td, tr.warnung:hover td { filter: brightness(0.97); }
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  margin-left: 0.35rem;
+  vertical-align: middle;
+}
+.badge-kostenlos { background: #e3f4e5; color: #1e6b34; border: 1px solid #1e6b34; }
+.badge-bonus { background: #e3ecfa; color: #1c4e9c; border: 1px solid #1c4e9c; }
+.badge-gutschrift { background: #fdeee0; color: #9c4a1c; border: 1px solid #9c4a1c; }
+
+.meldung {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 10;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  background: var(--akzent-hell);
+  border: 1px solid var(--akzent);
+}
+.meldung.fehler { background: #fdecea; border-color: var(--fehler); color: var(--fehler); }
+
+.vorschau {
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--akzent-hell);
+  border-radius: 8px;
+  font-size: 1rem;
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.vorschau strong { font-size: 1.15rem; }
+
+.hinweis { font-size: 0.85rem; color: var(--text-hell); }
+.warn-text { color: var(--warnung); font-size: 0.85rem; font-weight: 600; }
+.leer-hinweis { color: var(--text-hell); font-style: italic; padding: 0.5rem 0; }
+
+.import-mapping-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.6rem 1rem;
+  margin: 1rem 0;
+}
+.import-mapping-grid label { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--text-hell); gap: 0.25rem; }
+.import-mapping-grid .pflicht { color: var(--fehler); }
+
+.restore-label { display: inline-flex; flex-direction: column; gap: 0.4rem; margin-top: 1rem; font-size: 0.9rem; }
+.mono-form { max-width: 900px; margin-bottom: 1rem; }
+
+footer {
+  padding: 1rem 2rem 2rem;
+  color: var(--text-hell);
+  font-size: 0.8rem;
+  text-align: center;
+}
+code { background: #e8edf1; padding: 0.1rem 0.3rem; border-radius: 4px; }
+
+@media (max-width: 700px) {
+  main { padding: 1rem; }
+  header, #tabs { padding-left: 1rem; padding-right: 1rem; }
+}
