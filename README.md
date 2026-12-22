@@ -1,0 +1,120 @@
+# ⚡ Ladebuch
+
+Eigenständige, **vollständig lokale** Web-Anwendung zur Erfassung, Verwaltung und Auswertung von
+E-Auto-Ladevorgängen und Verbrauchsdaten. Sie ersetzt eine Google-Sheets-Arbeitsmappe
+(„Verbrauch und Ladehistorie V2“, „Allgemeine Werte“, „Ladekosten Monatlich“, „Monate“) –
+ohne Cloud, alle Daten bleiben auf dem eigenen Rechner.
+
+## Funktionen
+
+- **Dashboard:** KPI-Karten (gefahrene km, geladene kWh mit AC/DC-Aufteilung, Gesamtkosten,
+  gewichteter Ø-Preis als Hauptmetrik, Ø-Verbrauch, Laufleistungs-Prognose) plus drei
+  interaktive Diagramme (Verbrauchslinie, gestapelte Kosten AC/DC, Anbieter-Donut),
+  Anbieter-Statistik und monatliche Ladekosten mit Zwischensummen.
+- **Ladehistorie:** durchsuch- und filterbare Tabelle (Zeitraum, AC/DC, Anbieter, Sonderfall,
+  Freitext) mit Bearbeiten und Löschen. Sonderbuchungen (Kostenlos, Bonus/Coins, Gutschrift)
+  sind mit Badges markiert.
+- **Neuer Ladevorgang:** Schnelleingabe mit Standardwerten (heutiges Datum), Autocomplete für
+  Ort und Anbieter sowie Live-Vorschau von €/kWh und Ø-Ladeleistung.
+- **Monats- & Kilometerpflege:** monatliche km-Stände pflegen (km Start wird aus dem Vormonat
+  vorgeschlagen) und Monatsübersicht Verbrauch inkl. Warnung, wenn Ladevorgänge ohne
+  km-Endstand existieren.
+- **Einstellungen & Daten:** Fahrzeug-Stammdaten, CSV-Import mit Mapping-Vorschau,
+  CSV-Export aller Tabellen, JSON-Backup und -Wiederherstellung.
+
+Alle Oberflächentexte sind Deutsch, Zahlen werden nach `de-DE` formatiert
+(z. B. `3.735,63 kWh`, `0,408 €/kWh`).
+
+## Voraussetzungen
+
+- Python 3.11 oder neuer
+
+## Start
+
+```bash
+python start.py
+```
+
+Das Skript legt beim ersten Mal eine virtuelle Umgebung (`.venv`) an, installiert die
+Abhängigkeiten, startet den Server auf **http://127.0.0.1:8000** (nur lokal erreichbar) und
+öffnet den Browser. Beenden mit `Strg+C`.
+
+Manueller Start:
+
+```bash
+python -m venv .venv
+. .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+## Datenhaltung
+
+- Alle Daten liegen in **`data/ladebuch.db`** (SQLite). Der Ordner wird beim ersten Start
+  automatisch angelegt und ist nicht versioniert (`.gitignore`).
+- Berechnete Felder (`preis_pro_kwh`, `ladeleistung_kw`, `jahr`, `monat`) und sämtliche
+  KPIs/Aggregate werden **live berechnet** und nicht gespeichert.
+- Regelmäßig **JSON-Backup** über „Einstellungen & Daten“ erstellen. Die Wiederherstellung
+  ersetzt alle vorhandenen Daten.
+
+## CSV-Import
+
+1. Unter „Einstellungen & Daten → CSV-Import“ die Datei auswählen.
+2. Die Spalten werden automatisch erkannt (Datum, Typ, kWh sind Pflichtfelder) und können
+   über Dropdowns angepasst werden. Eine Vorschau zeigt die ersten Zeilen.
+3. „Importieren“ übernimmt alle gültigen Zeilen; fehlerhafte Zeilen werden mit Zeilennummer
+   und Grund aufgelistet und übersprungen.
+
+Unterstützte Formate:
+
+- **Datum:** `JJJJ-MM-TT`, `TT.MM.JJJJ`, `TT.MM.JJ`
+- **Zahlen:** deutsch (`1.234,56`) und englisch (`1,234.56`); `- €`, `€` und leere
+  Kostenfelder werden als `0,00 €` gespeichert
+- **Typ:** alles, was mit `AC` oder `DC` beginnt
+- **Sonderfall:** Texte mit „kostenlos“, „Bonus“/„Coins“ oder „Gutschrift“ werden automatisch
+  zugeordnet
+- Leere Zeilen (auch am Dateiende) werden ignoriert; Trennzeichen `;`, `,`, Tab oder `|`
+  werden automatisch erkannt
+
+## CSV-Export
+
+Alle Tabellen werden mit **Semikolon** als Trennzeichen und **Dezimalkomma** exportiert,
+sodass sie sich direkt in deutscher Excel-Umgebung öffnen lassen.
+
+## Tests
+
+```bash
+pip install pytest httpx
+pytest
+```
+
+Getestet werden Berechnungslogik (KPIs, Monatsaggregate, Warnungen), Eingabevalidierungen,
+CSV-Import/-Export sowie die API inkl. Backup/Restore-Rundlauf.
+
+## Projektstruktur
+
+```
+├── start.py                  # Startskript (venv, Server, Browser)
+├── requirements.txt
+├── app/
+│   ├── main.py               # FastAPI-App, statische Auslieferung
+│   ├── db.py                 # SQLite-Schema und Hilfsfunktionen
+│   ├── models.py             # Pydantic-Modelle, Validierung, deutsche Fehlertexte
+│   ├── calculations.py       # KPIs, Monatsaggregate, Verbrauchslogik
+│   ├── csv_io.py             # CSV-Import (Mapping) und -Export
+│   ├── backup.py             # JSON-Backup / Restore
+│   └── routers/              # API-Endpunkte (Ladevorgänge, Monats-km, …)
+├── static/
+│   ├── index.html            # fünf Tabs
+│   ├── css/style.css
+│   ├── js/                   # Frontend-Module (kein Build-Schritt)
+│   └── vendor/               # Chart.js 4.4.1, lokal gebündelt (MIT, siehe Lizenzdatei)
+├── data/                     # zur Laufzeit: ladebuch.db (nicht versioniert)
+└── tests/
+```
+
+## Hinweise
+
+- Die App bindet bewusst nur an `127.0.0.1`; es gibt keine Cloud-Anbindung und keine
+  externen Aufrufe zur Laufzeit (Chart.js liegt lokal bei).
+- Chart.js 4.4.1 steht unter der MIT-Lizenz, siehe `static/vendor/CHARTJS-LIZENZ.md`.
