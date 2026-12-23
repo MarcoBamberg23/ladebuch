@@ -8,8 +8,9 @@ ohne Cloud, alle Daten bleiben auf dem eigenen Rechner.
 ## Funktionen
 
 - **Dashboard:** KPI-Karten (gefahrene km, geladene kWh mit AC/DC-Aufteilung, Gesamtkosten,
-  gewichteter Ø-Preis als Hauptmetrik, Ø-Verbrauch, Laufleistungs-Prognose) plus drei
-  interaktive Diagramme (Verbrauchslinie, gestapelte Kosten AC/DC, Anbieter-Donut),
+  gewichteter Ø-Preis als Hauptmetrik, Ø-Verbrauch, Laufleistungs-Prognose, geschätzte
+  Akkukapazität) plus drei interaktive Diagramme (Verbrauchslinie kombiniert mit gefahrenen
+  Kilometern auf zweiter Achse, gestapelte Kosten AC/DC, Anbieter-Donut),
   Anbieter-Statistik und monatliche Ladekosten mit Zwischensummen.
 - **Ladehistorie:** durchsuch- und filterbare Tabelle (Zeitraum, AC/DC, Anbieter, Sonderfall,
   Freitext) mit Bearbeiten und Löschen. Sonderbuchungen (Kostenlos, Bonus/Coins, Gutschrift)
@@ -39,7 +40,19 @@ Das Skript legt beim ersten Mal eine virtuelle Umgebung (`.venv`) an, installier
 Abhängigkeiten, startet den Server auf **http://127.0.0.1:8000** (nur lokal erreichbar) und
 öffnet den Browser. Beenden mit `Strg+C`.
 
-Manueller Start:
+## Per Doppelklick starten
+
+- **macOS:** Doppelklick auf **`start-mac.command`**. Öffnet macOS die Datei nicht direkt
+  (Gatekeeper-Hinweis), einmal **Rechtsklick → „Öffnen“** wählen. Falls die Datei nach dem
+  Entpacken nicht ausführbar ist, im Terminal im Projektordner einmalig
+  `chmod +x start-mac.command` ausführen.
+- **Windows:** Doppelklick auf **`start-windows.bat`**.
+
+Beide Skripte wechseln automatisch in den Projektordner, richten beim ersten Mal die
+Umgebung ein und öffnen den Browser. Vorausgesetzt ist installiertes Python 3.
+Gestoppt wird mit `Strg+C` im Terminal-Fenster; danach lässt sich das Fenster schließen.
+
+## Manueller Start
 
 ```bash
 python -m venv .venv
@@ -115,6 +128,9 @@ CSV-Import/-Export sowie die API inkl. Backup/Restore-Rundlauf.
 
 ## Hinweise
 
+- **Geschätzte Akkukapazität:** Über alle Ladevorgänge mit Start-/End-SoC wird
+  `Summe(geladene kWh) ÷ Summe(SoC-Differenz) × 100` gerechnet. Das ist eine theoretische
+  Größe ohne Ladeverluste und wird mit zunehmender Datenmenge genauer.
 - Die App bindet bewusst nur an `127.0.0.1`; es gibt keine Cloud-Anbindung und keine
   externen Aufrufe zur Laufzeit (Chart.js liegt lokal bei).
 - Chart.js 4.4.1 steht unter der MIT-Lizenz, siehe `static/vendor/CHARTJS-LIZENZ.md`.

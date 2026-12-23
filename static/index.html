@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ladebuch – E-Auto Ladevorgänge &amp; Verbrauch</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>⚡ Ladebuch</h1>
+  <p class="sub">Ladevorgänge &amp; Verbrauch des E-Autos – vollständig lokal, ohne Cloud</p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="dashboard" class="aktiv">Dashboard</button>
+  <button data-tab="historie">Ladehistorie</button>
+  <button data-tab="eingabe">Neuer Ladevorgang</button>
+  <button data-tab="monate">Monats- &amp; Kilometerpflege</button>
+  <button data-tab="einstellungen">Einstellungen &amp; Daten</button>
+</nav>
+
+<main>
+  <div id="meldung" class="meldung versteckt"></div>
+
+  <section id="tab-dashboard">
+    <div id="kpi-grid" class="kpi-grid"></div>
+    <div class="diagramm-grid">
+      <div class="karte">
+        <h2>Monatlicher Verbrauch &amp; gefahrene Kilometer</h2>
+        <canvas id="chart-verbrauch"></canvas>
+      </div>
+      <div class="karte">
+        <h2>Monatliche Kosten AC vs. DC</h2>
+        <canvas id="chart-kosten"></canvas>
+      </div>
+      <div class="karte">
+        <h2>Verteilung nach Anbieter (kWh)</h2>
+        <canvas id="chart-anbieter"></canvas>
+      </div>
+    </div>
+    <div class="karte">
+      <h2>Anbieter-Statistik</h2>
+      <div id="anbieter-tabelle" class="tabellen-container"></div>
+    </div>
+    <div class="karte">
+      <h2>Monatliche Ladekosten</h2>
+      <div id="ladekosten-tabellen" class="tabellen-container"></div>
+    </div>
+  </section>
+
+  <section id="tab-historie" class="versteckt">
+    <div class="karte">
+      <h2>Filter</h2>
+      <form id="filter-form" class="form-grid filter-grid">
+        <label>Suche
+          <input type="search" id="filter-q" placeholder="Ort, Anbieter, Bemerkung …">
+        </label>
+        <label>Von
+          <input type="date" id="filter-von">
+        </label>
+        <label>Bis
+          <input type="date" id="filter-bis">
+        </label>
+        <label>Typ
+          <select id="filter-typ">
+            <option value="">Alle</option>
+            <option value="AC">AC</option>
+            <option value="DC">DC</option>
+          </select>
+        </label>
+        <label>Anbieter
+          <select id="filter-anbieter"><option value="">Alle</option></select>
+        </label>
+        <label>Sonderfall
+          <select id="filter-sonderfall">
+            <option value="">Alle</option>
+            <option>Normal</option>
+            <option>Kostenlos</option>
+            <option>Bonus/Coins</option>
+            <option>Gutschrift</option>
+          </select>
+        </label>
+        <div class="filter-aktionen">
+          <button type="submit" class="knopf primaer">Filtern</button>
+          <button type="button" id="filter-reset" class="knopf">Zurücksetzen</button>
+        </div>
+      </form>
+    </div>
+    <div class="karte">
+      <h2>Ladevorgänge</h2>
+      <div id="historie-tabelle" class="tabellen-container"></div>
+    </div>
+  </section>
+
+  <section id="tab-eingabe" class="versteckt">
+    <div class="karte schmal">
+      <h2 id="eingabe-titel">Neuer Ladevorgang</h2>
+      <form id="eingabe-form" class="form-grid">
+        <label>Datum *
+          <input type="date" id="datum" required>
+        </label>
+        <label>Typ *
+          <select id="typ" required>
+            <option value="AC">AC</option>
+            <option value="DC">DC</option>
+          </select>
+        </label>
+        <label>Ort / Ladesäule
+          <input type="text" id="ort_ladesaeule" list="datalist-orte" placeholder="z. B. EnBW Schnellladepark A8">
+        </label>
+        <label>Anbieter / Tarif
+          <input type="text" id="anbieter_tarif" list="datalist-anbieter" placeholder="z. B. EnBW, EWE Go, reev …">
+        </label>
+        <label>Start-SoC (%)
+          <input type="number" id="start_soc" min="0" max="100" step="1" placeholder="0–100">
+        </label>
+        <label>End-SoC (%)
+          <input type="number" id="end_soc" min="0" max="100" step="1" placeholder="0–100">
+        </label>
+        <label>Geladene kWh *
+          <input type="number" id="geladene_kwh" min="0" step="0.01" required placeholder="z. B. 42,5">
+        </label>
+        <label>Ladezeit (Minuten)
+          <input type="number" id="ladezeit_min" min="0" step="1" placeholder="z. B. 35">
+        </label>
+        <label>Kosten (€)
+          <input type="number" id="kosten_eur" min="0" step="0.01" placeholder="leer = 0,00 €">
+        </label>
+        <label>Zahlungsart / Sonderfall
+          <select id="zahlungsart_sonderfall">
+            <option>Normal</option>
+            <option>Kostenlos</option>
+            <option>Bonus/Coins</option>
+            <option>Gutschrift</option>
+          </select>
+        </label>
+        <label class="breit">Bemerkungen
+          <textarea id="bemerkungen" rows="2" placeholder="Optional …"></textarea>
+        </label>
+        <div class="breit aktionen">
+          <button type="submit" class="knopf primaer">Speichern</button>
+          <button type="button" id="eingabe-abbrechen" class="knopf versteckt">Abbrechen</button>
+        </div>
+      </form>
+      <datalist id="datalist-orte"></datalist>
+      <datalist id="datalist-anbieter"></datalist>
+      <div id="live-vorschau" class="vorschau"></div>
+    </div>
+  </section>
+
+  <section id="tab-monate" class="versteckt">
+    <div class="karte">
+      <h2>Kilometerstände pflegen</h2>
+      <form id="monat-neu-form" class="form-grid mono-form">
+        <label>Monat
+          <input type="month" id="neu-monat" required>
+        </label>
+        <label>km Start
+          <input type="number" id="neu-km-start" min="0" step="1" required>
+        </label>
+        <label>km Ende
+          <input type="number" id="neu-km-ende" min="0" step="1" required>
+        </label>
+        <div class="filter-aktionen">
+          <button type="submit" class="knopf primaer">Monat hinzufügen</button>
+        </div>
+      </form>
+      <div id="monats-km-liste" class="tabellen-container"></div>
+    </div>
+    <div class="karte">
+      <h2>Monatsübersicht Verbrauch</h2>
+      <p class="hinweis">Verbrauch = geladene kWh / gefahrene Kilometer × 100. Monate mit Ladevorgängen, aber ohne gepflegten km-Endstand, sind markiert.</p>
+      <div id="monatsuebersicht" class="tabellen-container"></div>
+    </div>
+  </section>
+
+  <section id="tab-einstellungen" class="versteckt">
+    <div class="karte schmal">
+      <h2>Fahrzeug-Stammdaten</h2>
+      <form id="stammdaten-form" class="form-grid">
+        <label>Übernahmedatum
+          <input type="date" id="uebernahmedatum" required>
+        </label>
+        <label>km-Stand bei Übernahme
+          <input type="number" id="km_start_uebernahme" min="0" step="1" required>
+        </label>
+        <label>Aktueller km-Stand (optional)
+          <input type="number" id="aktueller_km_stand" min="0" step="1">
+        </label>
+        <div class="breit aktionen">
+          <button type="submit" class="knopf primaer">Stammdaten speichern</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="karte">
+      <h2>CSV-Import (Ladehistorie)</h2>
+      <p class="hinweis">CSV-Datei auswählen – die Spalten werden automatisch erkannt und können vor dem Import angepasst werden. Leere Zeilen werden ignoriert, „- €“ und leere Kostenfelder werden als 0,00 € übernommen.</p>
+      <input type="file" id="csv-datei" accept=".csv,text/csv,text/plain">
+      <div id="import-mapping"></div>
+      <div id="import-vorschau" class="tabellen-container"></div>
+      <div class="aktionen">
+        <button type="button" id="import-start" class="knopf primaer versteckt">Importieren</button>
+      </div>
+      <div id="import-ergebnis"></div>
+    </div>
+
+    <div class="karte">
+      <h2>CSV-Export</h2>
+      <div class="aktionen">
+        <a class="knopf" href="/api/export/ladevorgaenge">Ladevorgänge (CSV)</a>
+        <a class="knopf" href="/api/export/monats-km">Monats-km (CSV)</a>
+        <a class="knopf" href="/api/export/einstellungen">Einstellungen (CSV)</a>
+      </div>
+    </div>
+
+    <div class="karte">
+      <h2>JSON-Backup &amp; Wiederherstellung</h2>
+      <p class="hinweis">Das Backup enthält die gesamte Datenbank (Stammdaten, Ladevorgänge, Monats-km). Die Wiederherstellung <strong>ersetzt alle vorhandenen Daten</strong>.</p>
+      <div class="aktionen">
+        <a class="knopf primaer" href="/api/backup">Backup herunterladen</a>
+      </div>
+      <label class="restore-label">Backup wiederherstellen (JSON):
+        <input type="file" id="restore-datei" accept=".json,application/json">
+      </label>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Alle Daten liegen lokal in <code>data/ladebuch.db</code> (SQLite). Keine Cloud, keine externe Übertragung.</p>
+</footer>
+
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
