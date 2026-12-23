@@ -16,6 +16,8 @@ def test_kpis(beispieldaten):
     assert k['gesamtkosten_eur'] == pytest.approx(29.0)
     assert k['gewichteter_preis'] == pytest.approx(29 / 115)
     assert k['ungewichteter_preis'] == pytest.approx(0.2)
+    assert k['akkukapazitaet_kwh'] == pytest.approx(115 / 220 * 100)
+    assert k['akkukapazitaet_anzahl'] == 4
     assert k['gefahrene_km'] == 1000
     assert k['durchschnittsverbrauch_kwh_100km'] == pytest.approx(11.5)
     tage = (date.today() - date(2025, 11, 3)).days
@@ -31,6 +33,8 @@ def test_kpis_ohne_daten(conn):
     assert k['ungewichteter_preis'] is None
     assert k['gefahrene_km'] is None
     assert k['durchschnittsverbrauch_kwh_100km'] is None
+    assert k['akkukapazitaet_kwh'] is None
+    assert k['akkukapazitaet_anzahl'] == 0
 
 
 def test_ladevorgang_dict_berechnete_felder(beispieldaten):
@@ -40,6 +44,17 @@ def test_ladevorgang_dict_berechnete_felder(beispieldaten):
     assert d['ladeleistung_kw'] == pytest.approx(80.0)
     assert d['jahr'] == 2025
     assert d['monat'] == '2025-11'
+    assert d['geschaetzte_akkukapazitaet_kwh'] == pytest.approx(40 / 60 * 100)
+
+
+def test_akkukapazitaet_ohne_soc_angaben(conn):
+    conn.execute(
+        "INSERT INTO ladevorgaenge (datum, typ, geladene_kwh, kosten_eur)"
+        " VALUES ('2025-11-05', 'AC', 10, 5)"
+    )
+    row = conn.execute('SELECT * FROM ladevorgaenge').fetchone()
+    assert calculations.ladevorgang_dict(row)['geschaetzte_akkukapazitaet_kwh'] is None
+    assert calculations.kpis(conn)['akkukapazitaet_kwh'] is None
 
 
 def test_ladevorgang_ohne_ladezeit_keine_leistung(beispieldaten):
@@ -107,6 +122,17 @@ def test_dashboard_struktur(beispieldaten):
     assert len(d['monatsverbrauch']) == 1
     assert d['monatsverbrauch'][0]['monat'] == '2025-11'
     assert d['monatsverbrauch'][0]['verbrauch'] == pytest.approx(14.0)
+    assert d['monatsverbrauch'][0]['kilometer'] == 500
+
+
+def test_monatsverbrauch_mit_kilometern_ohne_ladevorgaenge(beispieldaten):
+    beispieldaten.execute(
+        "INSERT INTO monats_km (monat, km_start, km_ende) VALUES ('2025-10', 3500, 3986)"
+    )
+    d = calculations.dashboard(beispieldaten)
+    oktober = next(e for e in d['monatsverbrauch'] if e['monat'] == '2025-10')
+    assert oktober['verbrauch'] is None
+    assert oktober['kilometer'] == 486
     assert d['monatskosten'] == [
         {'monat': '2025-11', 'ac_kosten': pytest.approx(9.0), 'dc_kosten': pytest.approx(20.0)},
         {'monat': '2025-12', 'ac_kosten': 0.0, 'dc_kosten': 0.0},

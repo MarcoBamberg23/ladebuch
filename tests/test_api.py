@@ -90,6 +90,8 @@ def test_stammdaten_und_dashboard(client):
     assert kpis['gefahrene_km'] == 1000
     assert kpis['gewichteter_preis'] == pytest.approx(0.5)
     assert kpis['durchschnittsverbrauch_kwh_100km'] == pytest.approx(4.0)
+    assert kpis['akkukapazitaet_kwh'] == pytest.approx(40 / 60 * 100)
+    assert kpis['akkukapazitaet_anzahl'] == 1
     assert dashboard['anbieter'][0]['anbieter'] == 'EnBW'
 
     ladekosten = client.get('/api/ladekosten-monatlich').json()

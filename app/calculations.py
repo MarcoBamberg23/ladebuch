@@ -10,6 +10,12 @@ def ladevorgang_dict(row) -> dict:
     d['ladeleistung_kw'] = (kwh / (ladezeit / 60)) if ladezeit and ladezeit > 0 else None
     d['jahr'] = int(d['datum'][:4])
     d['monat'] = d['datum'][:7]
+    start_soc = d['start_soc']
+    end_soc = d['end_soc']
+    if start_soc is not None and end_soc is not None and end_soc > start_soc:
+        d['geschaetzte_akkukapazitaet_kwh'] = kwh / (end_soc - start_soc) * 100
+    else:
+        d['geschaetzte_akkukapazitaet_kwh'] = None
     return d
 
 
@@ -27,6 +33,14 @@ def kpis(conn) -> dict:
     ).fetchone()
     ein = conn.execute('SELECT * FROM einstellungen WHERE id = 1').fetchone()
     max_km_ende = conn.execute('SELECT MAX(km_ende) AS m FROM monats_km').fetchone()['m']
+    kapazitaet = conn.execute(
+        """
+        SELECT SUM(geladene_kwh) AS kwh, SUM(end_soc - start_soc) AS soc_delta,
+               COUNT(*) AS anzahl
+        FROM ladevorgaenge
+        WHERE start_soc IS NOT NULL AND end_soc IS NOT NULL AND end_soc > start_soc
+        """
+    ).fetchone()
 
     gefahrene_km = None
     tage = None
@@ -54,6 +68,12 @@ def kpis(conn) -> dict:
         'gesamtkosten_eur': kosten,
         'gewichteter_preis': (kosten / kwh) if kwh else None,
         'ungewichteter_preis': summen['ungewichteter_preis'] if summen['anzahl'] else None,
+        'akkukapazitaet_kwh': (
+            kapazitaet['kwh'] / kapazitaet['soc_delta'] * 100
+            if kapazitaet['soc_delta']
+            else None
+        ),
+        'akkukapazitaet_anzahl': kapazitaet['anzahl'],
         'gefahrene_km': gefahrene_km,
         'durchschnittsverbrauch_kwh_100km': verbrauch,
         'tage_seit_uebernahme': tage,
@@ -185,9 +205,13 @@ def anbieter_statistik(conn) -> list:
 def dashboard(conn) -> dict:
     uebersicht = monatsuebersicht(conn)
     verbrauch_reihe = [
-        {'monat': e['monat'], 'verbrauch': e['verbrauch_kwh_100km']}
+        {
+            'monat': e['monat'],
+            'verbrauch': e['verbrauch_kwh_100km'],
+            'kilometer': e['kilometer'],
+        }
         for e in uebersicht
-        if e['verbrauch_kwh_100km'] is not None
+        if e['verbrauch_kwh_100km'] is not None or (e['kilometer'] or 0) > 0
     ]
 
     kosten_map = {}

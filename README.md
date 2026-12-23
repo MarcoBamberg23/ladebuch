@@ -8,8 +8,9 @@ ohne Cloud, alle Daten bleiben auf dem eigenen Rechner.
 ## Funktionen
 
 - **Dashboard:** KPI-Karten (gefahrene km, geladene kWh mit AC/DC-Aufteilung, Gesamtkosten,
-  gewichteter Ø-Preis als Hauptmetrik, Ø-Verbrauch, Laufleistungs-Prognose) plus drei
-  interaktive Diagramme (Verbrauchslinie, gestapelte Kosten AC/DC, Anbieter-Donut),
+  gewichteter Ø-Preis als Hauptmetrik, Ø-Verbrauch, Laufleistungs-Prognose, geschätzte
+  Akkukapazität) plus drei interaktive Diagramme (Verbrauchslinie kombiniert mit gefahrenen
+  Kilometern auf zweiter Achse, gestapelte Kosten AC/DC, Anbieter-Donut),
   Anbieter-Statistik und monatliche Ladekosten mit Zwischensummen.
 - **Ladehistorie:** durchsuch- und filterbare Tabelle (Zeitraum, AC/DC, Anbieter, Sonderfall,
   Freitext) mit Bearbeiten und Löschen. Sonderbuchungen (Kostenlos, Bonus/Coins, Gutschrift)
@@ -115,6 +116,9 @@ CSV-Import/-Export sowie die API inkl. Backup/Restore-Rundlauf.
 
 ## Hinweise
 
+- **Geschätzte Akkukapazität:** Über alle Ladevorgänge mit Start-/End-SoC wird
+  `Summe(geladene kWh) ÷ Summe(SoC-Differenz) × 100` gerechnet. Das ist eine theoretische
+  Größe ohne Ladeverluste und wird mit zunehmender Datenmenge genauer.
 - Die App bindet bewusst nur an `127.0.0.1`; es gibt keine Cloud-Anbindung und keine
   externen Aufrufe zur Laufzeit (Chart.js liegt lokal bei).
 - Chart.js 4.4.1 steht unter der MIT-Lizenz, siehe `static/vendor/CHARTJS-LIZENZ.md`.

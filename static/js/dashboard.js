@@ -69,6 +69,13 @@ function renderKpis(k) {
     ),
     kpiKarte('Ø Verbrauch', f.fmtVerbrauch(k.durchschnittsverbrauch_kwh_100km), 'geladene kWh ÷ gefahrene km × 100'),
     kpiKarte(
+      'Geschätzte Akkukapazität',
+      f.fmtKwh(k.akkukapazitaet_kwh),
+      k.akkukapazitaet_anzahl
+        ? `aus ${k.akkukapazitaet_anzahl} Ladevorgängen mit SoC-Angaben<br>geladene kWh ÷ SoC-Differenz × 100 (ohne Ladeverluste)`
+        : 'Noch keine Ladevorgänge mit Start-/End-SoC vorhanden'
+    ),
+    kpiKarte(
       'Prognose Laufleistung',
       k.prognose_km_pro_jahr !== null ? `${f.fmtKm(Math.round(k.prognose_km_pro_jahr))} / Jahr` : '–',
       k.tage_seit_uebernahme !== null ? `hochgerechnet aus ${k.tage_seit_uebernahme} Tagen seit Übernahme` : ''
@@ -78,23 +85,49 @@ function renderKpis(k) {
 
 function renderChartVerbrauch(reihe) {
   neuChart('chart-verbrauch', {
-    type: 'line',
     data: {
       labels: reihe.map((r) => f.fmtMonatKurz(r.monat)),
-      datasets: [{
-        label: 'Verbrauch',
-        data: reihe.map((r) => r.verbrauch),
-        borderColor: '#0b7a75',
-        backgroundColor: '#0b7a75',
-        tension: 0.25,
-      }],
+      datasets: [
+        {
+          type: 'bar',
+          label: 'Gefahrene km',
+          data: reihe.map((r) => r.kilometer),
+          backgroundColor: '#cfe3e1',
+          yAxisID: 'y1',
+          order: 2,
+        },
+        {
+          type: 'line',
+          label: 'Verbrauch (kWh/100 km)',
+          data: reihe.map((r) => r.verbrauch),
+          borderColor: '#0b7a75',
+          backgroundColor: '#0b7a75',
+          tension: 0.25,
+          spanGaps: true,
+          yAxisID: 'y',
+          order: 1,
+        },
+      ],
     },
     options: {
       plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: (c) => ` ${f.fmtVerbrauch(c.parsed.y)}` } },
+        legend: { display: true },
+        tooltip: {
+          callbacks: {
+            label: (c) => (c.dataset.yAxisID === 'y1'
+              ? ` Gefahrene Kilometer: ${f.fmtKm(c.parsed.y)}`
+              : ` Verbrauch: ${f.fmtVerbrauch(c.parsed.y)}`),
+          },
+        },
       },
-      scales: { y: { title: { display: true, text: 'kWh/100 km' } } },
+      scales: {
+        y: { position: 'left', title: { display: true, text: 'kWh/100 km' } },
+        y1: {
+          position: 'right',
+          title: { display: true, text: 'Gefahrene km' },
+          grid: { drawOnChartArea: false },
+        },
+      },
     },
   });
 }
