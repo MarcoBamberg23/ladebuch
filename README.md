@@ -40,7 +40,19 @@ Das Skript legt beim ersten Mal eine virtuelle Umgebung (`.venv`) an, installier
 Abhängigkeiten, startet den Server auf **http://127.0.0.1:8000** (nur lokal erreichbar) und
 öffnet den Browser. Beenden mit `Strg+C`.
 
-Manueller Start:
+## Per Doppelklick starten
+
+- **macOS:** Doppelklick auf **`start-mac.command`**. Öffnet macOS die Datei nicht direkt
+  (Gatekeeper-Hinweis), einmal **Rechtsklick → „Öffnen“** wählen. Falls die Datei nach dem
+  Entpacken nicht ausführbar ist, im Terminal im Projektordner einmalig
+  `chmod +x start-mac.command` ausführen.
+- **Windows:** Doppelklick auf **`start-windows.bat`**.
+
+Beide Skripte wechseln automatisch in den Projektordner, richten beim ersten Mal die
+Umgebung ein und öffnen den Browser. Vorausgesetzt ist installiertes Python 3.
+Gestoppt wird mit `Strg+C` im Terminal-Fenster; danach lässt sich das Fenster schließen.
+
+## Manueller Start
 
 ```bash
 python -m venv .venv

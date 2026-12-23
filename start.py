@@ -30,10 +30,13 @@ def main():
 
     threading.Timer(1.5, lambda: webbrowser.open(ADRESSE)).start()
     print(f'Ladebuch läuft unter {ADRESSE} – Beenden mit Strg+C.')
-    subprocess.run(
-        [str(python), '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8000'],
-        cwd=ROOT,
-    )
+    try:
+        subprocess.run(
+            [str(python), '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8000'],
+            cwd=ROOT,
+        )
+    except KeyboardInterrupt:
+        print('\nLadebuch beendet.')
 
 
 if __name__ == '__main__':
