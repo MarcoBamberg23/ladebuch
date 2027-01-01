@@ -4,5 +4,4 @@ __pycache__/
 .pytest_cache/
 data/
 Ladebuch.app/
-Ladebuch beenden.app/
 .DS_Store
