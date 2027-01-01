@@ -56,11 +56,16 @@ Gestoppt wird mit `Strg+C` im Terminal-Fenster; danach lässt sich das Fenster s
 
 1. Einmalig **`macOS-App-erstellen.command`** per Doppelklick ausführen (alternativ im Terminal:
    `bash macOS-App-erstellen.command`).
-2. Die erzeugte **`Ladebuch.app`** erscheint im Projektordner – per Doppelklick starten und bei
-   Bedarf ins Dock ziehen (mit eigenem ⚡-Icon).
+2. Im Projektordner erscheinen **`Ladebuch.app`** und **`Ladebuch beenden.app`** – beide bei
+   Bedarf ins Dock ziehen.
 
-Die App öffnet ein Terminal-Fenster, startet den Server und öffnet den Browser; beendet wird mit
-`Strg+C`. Updates und diese App-Erstellung verändern **`data/ladebuch.db` nicht** – deine
+**Ladebuch.app** startet die Anwendung per Doppelklick **ohne Terminal-Fenster** und öffnet den
+Browser (mit ⚡-Icon). Läuft der Server bereits, öffnet ein erneuter Start nur den Browser.
+**Ladebuch beenden.app** stoppt den Server wieder – ebenfalls ohne Terminal. Der erste Start kann
+1–2 Minuten dauern; bei Problemen öffnet sich automatisch die Log-Datei `/tmp/ladebuch-app.log`.
+Wer lieber mit Terminal arbeitet, nutzt weiterhin `start-mac.command` (Beenden mit `Strg+C`).
+
+Updates und diese App-Erstellung verändern **`data/ladebuch.db` nicht** – deine
 gespeicherten Werte bleiben erhalten. Trotz allem: regelmäßig ein JSON-Backup anlegen.
 
 **Kein ⚡-Icon sichtbar?** Das Icon liegt als fertige Datei `assets/ladebuch-icon.icns` bei und
