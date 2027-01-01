@@ -52,6 +52,17 @@ Beide Skripte wechseln automatisch in den Projektordner, richten beim ersten Mal
 Umgebung ein und öffnen den Browser. Vorausgesetzt ist installiertes Python 3.
 Gestoppt wird mit `Strg+C` im Terminal-Fenster; danach lässt sich das Fenster schließen.
 
+## Als echte macOS-App (optional, mit Dock-Icon)
+
+1. Einmalig **`macOS-App-erstellen.command`** per Doppelklick ausführen (alternativ im Terminal:
+   `bash macOS-App-erstellen.command`).
+2. Die erzeugte **`Ladebuch.app`** erscheint im Projektordner – per Doppelklick starten und bei
+   Bedarf ins Dock ziehen (mit eigenem ⚡-Icon).
+
+Die App öffnet ein Terminal-Fenster, startet den Server und öffnet den Browser; beendet wird mit
+`Strg+C`. Updates und diese App-Erstellung verändern **`data/ladebuch.db` nicht** – deine
+gespeicherten Werte bleiben erhalten. Trotz allem: regelmäßig ein JSON-Backup anlegen.
+
 ## Manueller Start
 
 ```bash
