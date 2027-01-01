@@ -74,6 +74,14 @@ def test_monatliche_ladekosten(beispieldaten):
     assert november['DC']['kwh'] == pytest.approx(40.0)
     assert november['DC']['preis'] == pytest.approx(0.5)
     assert november['AC']['kosten'] == pytest.approx(9.0)
+    assert november['gesamt']['kwh'] == pytest.approx(70.0)
+    assert november['gesamt']['kosten'] == pytest.approx(29.0)
+    assert november['gesamt']['preis'] == pytest.approx(29 / 70)
+
+    dezember = jahr['monate'][1]
+    assert dezember['gesamt']['kwh'] == pytest.approx(45.0)
+    assert dezember['gesamt']['kosten'] == 0.0
+    assert dezember['gesamt']['preis'] == 0.0
 
     assert jahr['ac_gesamt']['kwh'] == pytest.approx(50.0)
     assert jahr['ac_gesamt']['kosten'] == pytest.approx(9.0)

@@ -142,6 +142,9 @@ th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--linie); text-al
 th { background: #eef2f5; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-hell); }
 td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
 tr.summe td { font-weight: 600; background: #f0f7f6; }
+tr.monat-gruppe td { font-weight: 600; background: #f0f7f6; border-top: 1px solid var(--linie); }
+tr.typ-zeile td { color: var(--text-hell); }
+.typ-eingerueckt { padding-left: 1.5rem; }
 tr.gesamtsumme td { font-weight: 700; background: var(--akzent-hell); border-top: 2px solid var(--akzent); }
 tr.warnung td { background: var(--warnung-hintergrund); }
 tr:hover td { background: #f5f9fa; }

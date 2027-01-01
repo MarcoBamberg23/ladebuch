@@ -216,8 +216,9 @@ function renderLadekosten(daten) {
   for (const j of daten.jahre) {
     html += `<h3>${j.jahr}</h3><table><thead>${KOSTEN_KOPF}</thead><tbody>`;
     for (const m of j.monate) {
-      if (m.AC) html += `<tr><td>${f.fmtMonat(m.monat)}</td><td>AC</td>${kostenZellen(m.AC)}</tr>`;
-      if (m.DC) html += `<tr><td>${f.fmtMonat(m.monat)}</td><td>DC</td>${kostenZellen(m.DC)}</tr>`;
+      html += `<tr class="monat-gruppe"><td>${f.fmtMonat(m.monat)}</td><td>Gesamt</td>${kostenZellen(m.gesamt)}</tr>`;
+      if (m.AC) html += `<tr class="typ-zeile"><td></td><td class="typ-eingerueckt">AC</td>${kostenZellen(m.AC)}</tr>`;
+      if (m.DC) html += `<tr class="typ-zeile"><td></td><td class="typ-eingerueckt">DC</td>${kostenZellen(m.DC)}</tr>`;
     }
     html += `<tr class="summe"><td colspan="2">${j.jahr} – AC gesamt</td>${kostenZellen(j.ac_gesamt)}</tr>`;
     html += `<tr class="summe"><td colspan="2">${j.jahr} – DC gesamt</td>${kostenZellen(j.dc_gesamt)}</tr>`;

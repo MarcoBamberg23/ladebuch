@@ -120,7 +120,11 @@ def monatliche_ladekosten(conn) -> dict:
     jahre = []
     gesammelte_zellen = []
     for jahr in sorted(jahre_map):
-        monate = [jahre_map[jahr][m] for m in sorted(jahre_map[jahr])]
+        monate = []
+        for monat in sorted(jahre_map[jahr]):
+            eintrag = jahre_map[jahr][monat]
+            eintrag['gesamt'] = _addiere(eintrag['AC'], eintrag['DC'])
+            monate.append(eintrag)
         ac_gesamt = _addiere(*[m['AC'] for m in monate])
         dc_gesamt = _addiere(*[m['DC'] for m in monate])
         jahr_gesamt = _addiere(ac_gesamt, dc_gesamt)
