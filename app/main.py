@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .db import init_db
 from .models import fehler_text
-from .routers import dashboard, daten, einstellungen, ladevorgaenge, monats_km
+from .routers import dashboard, daten, einstellungen, ladevorgaenge, monats_km, server
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / 'static'
@@ -33,6 +33,7 @@ app.include_router(monats_km.router)
 app.include_router(einstellungen.router)
 app.include_router(dashboard.router)
 app.include_router(daten.router)
+app.include_router(server.router)
 
 app.mount('/static', StaticFiles(directory=STATIC), name='static')
 

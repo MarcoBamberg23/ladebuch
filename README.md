@@ -50,7 +50,8 @@ Abhängigkeiten, startet den Server auf **http://127.0.0.1:8000** (nur lokal err
 
 Beide Skripte wechseln automatisch in den Projektordner, richten beim ersten Mal die
 Umgebung ein und öffnen den Browser. Vorausgesetzt ist installiertes Python 3.
-Gestoppt wird mit `Strg+C` im Terminal-Fenster; danach lässt sich das Fenster schließen.
+Gestoppt wird mit `Strg+C` im Terminal-Fenster oder über den **„Beenden“-Knopf oben rechts auf
+der Webseite** (mit Rückfrage); danach lässt sich das Fenster schließen.
 
 ## Als echte macOS-App (optional, mit Dock-Icon)
 
@@ -60,7 +61,7 @@ Gestoppt wird mit `Strg+C` im Terminal-Fenster; danach lässt sich das Fenster s
    Bedarf ins Dock ziehen (mit eigenem ⚡-Icon).
 
 Die App öffnet ein Terminal-Fenster, startet den Server und öffnet den Browser; beendet wird mit
-`Strg+C`. Updates und diese App-Erstellung verändern **`data/ladebuch.db` nicht** – deine
+`Strg+C` oder über den **„Beenden“-Knopf auf der Webseite**. Updates und diese App-Erstellung verändern **`data/ladebuch.db` nicht** – deine
 gespeicherten Werte bleiben erhalten. Trotz allem: regelmäßig ein JSON-Backup anlegen.
 
 **Kein ⚡-Icon sichtbar?** Das Icon liegt als fertige Datei `assets/ladebuch-icon.icns` bei und

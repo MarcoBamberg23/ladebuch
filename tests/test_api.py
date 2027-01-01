@@ -161,6 +161,14 @@ def test_backup_restore_rundlauf(client):
     assert ungueltig.status_code == 400
 
 
+def test_server_beenden_endpunkt(client, monkeypatch):
+    from app.routers import server as server_router
+    monkeypatch.setattr(server_router, '_prozess_beenden', lambda: None)
+    antwort = client.post('/api/server/beenden')
+    assert antwort.status_code == 200
+    assert 'beendet' in antwort.json()['detail']
+
+
 def test_csv_import_export_endpunkte(client):
     csv_text = 'Datum;Typ;Geladene kWh;Kosten\n05.11.2025;DC;40;20,00\n'
     analyse = client.post('/api/import/csv/analyse', json={'content': csv_text})
