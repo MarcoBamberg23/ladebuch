@@ -23,6 +23,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title='Ladebuch', lifespan=lifespan)
 
 
+@app.middleware('http')
+async def keine_ausgabe_zwischenspeichern(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path == '/' or request.url.path.startswith('/static'):
+        response.headers['Cache-Control'] = 'no-cache'
+    return response
+
+
 @app.exception_handler(RequestValidationError)
 async def validierungsfehler(request: Request, exc: RequestValidationError):
     return JSONResponse(status_code=422, content={'detail': fehler_text(exc)})

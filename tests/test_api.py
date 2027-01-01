@@ -29,6 +29,14 @@ def test_index_wird_ausgeliefert(client):
     antwort = client.get('/')
     assert antwort.status_code == 200
     assert 'Ladebuch' in antwort.text
+    assert antwort.headers['cache-control'] == 'no-cache'
+
+
+def test_statische_dateien_ohne_cache(client):
+    antwort = client.get('/static/js/dashboard.js')
+    assert antwort.status_code == 200
+    assert antwort.headers['cache-control'] == 'no-cache'
+    assert 'monat-gruppe' in antwort.text
 
 
 def test_ladevorgang_ablauf(client):
