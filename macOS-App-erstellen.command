@@ -47,28 +47,16 @@ osascript -e 'tell application "Terminal" to activate' \\
 EOF
 chmod +x "$APP/Contents/MacOS/LadebuchStart"
 
-ICON_QUELLE="$ROOT/assets/ladebuch-icon.png"
+# Fertiges Icon wird nur noch kopiert – keine Umwandlung mit sips/iconutil nötig.
+ICON_QUELLE="$ROOT/assets/ladebuch-icon.icns"
 if [ -f "$ICON_QUELLE" ]; then
-  ICONSET="$ROOT/icon.iconset"
-  rm -rf "$ICONSET"
-  mkdir -p "$ICONSET"
-  sips -z 16 16     "$ICON_QUELLE" --out "$ICONSET/icon_16x16.png"      >/dev/null 2>&1 || true
-  sips -z 32 32     "$ICON_QUELLE" --out "$ICONSET/icon_16x16@2x.png"   >/dev/null 2>&1 || true
-  sips -z 32 32     "$ICON_QUELLE" --out "$ICONSET/icon_32x32.png"      >/dev/null 2>&1 || true
-  sips -z 64 64     "$ICON_QUELLE" --out "$ICONSET/icon_32x32@2x.png"   >/dev/null 2>&1 || true
-  sips -z 128 128   "$ICON_QUELLE" --out "$ICONSET/icon_128x128.png"    >/dev/null 2>&1 || true
-  sips -z 256 256   "$ICON_QUELLE" --out "$ICONSET/icon_128x128@2x.png" >/dev/null 2>&1 || true
-  sips -z 256 256   "$ICON_QUELLE" --out "$ICONSET/icon_256x256.png"    >/dev/null 2>&1 || true
-  sips -z 512 512   "$ICON_QUELLE" --out "$ICONSET/icon_256x256@2x.png" >/dev/null 2>&1 || true
-  sips -z 512 512   "$ICON_QUELLE" --out "$ICONSET/icon_512x512.png"    >/dev/null 2>&1 || true
-  sips -z 1024 1024 "$ICON_QUELLE" --out "$ICONSET/icon_512x512@2x.png" >/dev/null 2>&1 || true
-  if iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/icon.icns" >/dev/null 2>&1 \
-     && [ -s "$APP/Contents/Resources/icon.icns" ]; then
-    echo "Icon erzeugt: $APP/Contents/Resources/icon.icns"
-  else
-    echo "Hinweis: Icon konnte nicht erzeugt werden – das Standard-Symbol wird verwendet."
-  fi
-  rm -rf "$ICONSET"
+  cp "$ICON_QUELLE" "$APP/Contents/Resources/icon.icns"
+fi
+if [ -s "$APP/Contents/Resources/icon.icns" ]; then
+  echo "Icon eingesetzt: $APP/Contents/Resources/icon.icns"
+else
+  echo "Hinweis: Icon-Datei fehlt (assets/ladebuch-icon.icns)."
+  echo "Bitte im Projektordner 'git pull' ausführen und dieses Skript erneut starten."
 fi
 touch "$APP"
 

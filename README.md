@@ -63,10 +63,12 @@ Die App öffnet ein Terminal-Fenster, startet den Server und öffnet den Browser
 `Strg+C`. Updates und diese App-Erstellung verändern **`data/ladebuch.db` nicht** – deine
 gespeicherten Werte bleiben erhalten. Trotz allem: regelmäßig ein JSON-Backup anlegen.
 
-**Kein ⚡-Icon sichtbar?** Meist hilft es, die Icon-Caches neu laden zu lassen: im Terminal
-`killall Dock Finder` ausführen (Dock und Finder starten automatisch neu). Prüfen, ob das Icon
-überhaupt erzeugt wurde: `ls -l Ladebuch.app/Contents/Resources/icon.icns` – fehlt die Datei,
-den Generator nach einem `git pull` einfach erneut ausführen.
+**Kein ⚡-Icon sichtbar?** Das Icon liegt als fertige Datei `assets/ladebuch-icon.icns` bei und
+wird vom Generator nur noch kopiert (keine Umwandlung mehr nötig). Meist hilft es, die Icon-Caches
+neu laden zu lassen: im Terminal `killall Dock Finder` ausführen (Dock und Finder starten
+automatisch neu). Prüfen, ob das Icon in der App angekommen ist:
+`ls -l Ladebuch.app/Contents/Resources/icon.icns` – fehlt die Datei, nach einem `git pull` den
+Generator einfach erneut ausführen.
 
 ## Manueller Start
 
